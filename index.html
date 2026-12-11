@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>大荒星途</title>
+    <link rel="icon" href="data:," />
+    <link rel="preload" href="./fonts/dahuang-xingtu-title.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" crossorigin src="./assets/cosmos-B0G6zRVd.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/GLTFLoader-BwhFgCgO.js">
+    <link rel="stylesheet" crossorigin href="./assets/cosmos-BWuUsmRH.css">
+  </head>
+  <body>
+    <div id="cosmos-canvas-host"></div>
+
+    <!-- Letterbox & Cinematic Vignette Overlays -->
+    <div id="cinema-letterbox-top" class="cinema-bar top"></div>
+    <div id="cinema-letterbox-bottom" class="cinema-bar bottom"></div>
+    <div id="cinema-letterbox-left" class="cinema-bar-side left"></div>
+    <div id="cinema-letterbox-right" class="cinema-bar-side right"></div>
+    <div id="cinema-vignette" class="cinema-vignette"></div>
+    <div id="shutter-flash" class="shutter-flash"></div>
+
+    <!-- Loading Overlay -->
+    <div id="cosmos-loading" class="cosmos-loading">
+      <div class="loading-sigil"></div>
+      <div class="loading-title">大荒星途</div>
+      <div id="cosmos-loading-sub" class="loading-sub">正在校准星海航道与光翼系统...</div>
+    </div>
+
+    <!-- Minimal Zen HUD -->
+    <div id="cosmos-hud" class="cosmos-hud">
+      <!-- Top-Left Planet Whisper Bar -->
+      <header class="planet-whisper">
+        <div class="whisper-top">
+          <span id="hud-planet-name" class="planet-name">瑶光·IV</span>
+          <span id="hud-planet-code" class="planet-code">YG-4092</span>
+          <button id="btn-copy-seed" class="seed-pill" title="点击复制星球坐标种子">
+            <span class="seed-dot"></span>
+            <span id="hud-seed-text">YAO-4092</span>
+          </button>
+          <span id="hud-mode-badge" class="mode-badge">轨道光翼巡航</span>
+        </div>
+        <div id="hud-megastructure-desc" class="megastructure-desc">
+          瞄准或悬停行星以锁定探测巨构类型
+        </div>
+      </header>
+
+      <!-- Top-Right Quick Actions -->
+      <div class="top-right-bar">
+        <span id="fps-monitor-pill" class="fps-pill hidden">60 FPS · 16.7 ms</span>
+        <button id="btn-open-title" class="hud-chip" title="返回初始主菜单 [Esc]">主菜单</button>
+        <button id="btn-toggle-starmap" class="hud-chip" title="打开无限宇宙星图 [M]">星图 [M]</button>
+        <button id="btn-random-warp" class="hud-chip accent" title="随机光翼星际跃迁 [T]">光翼跃迁 [T]</button>
+        <button id="btn-toggle-photo" class="hud-chip photo" title="进入旅拍导演台 [P]">旅拍 [P]</button>
+        <button id="btn-toggle-album" class="hud-chip" title="星海相册 [B]">相册 [B]</button>
+        <button id="btn-toggle-settings" class="hud-chip" title="画质与渲染设置 [V]">画质 [V]</button>
+        <button id="btn-hide-ui" class="hud-chip icon" title="纯净无UI [H]">UI [H]</button>
+      </div>
+
+      <!-- Orbit / Surface Context Action Pill -->
+      <div id="context-action-pill" class="context-pill">
+        <button id="btn-context-primary" class="context-btn primary">
+          [E] 俯冲降落此区域
+        </button>
+        <span id="context-subhint" class="context-subhint">移动准星或点击星球表面选择落点</span>
+      </div>
+
+      <!-- Orbit Reticle -->
+      <div id="orbit-reticle" class="orbit-reticle hidden">
+        <div class="reticle-ring"></div>
+        <div class="reticle-card">
+          <div id="reticle-title" class="reticle-title">目标锁定</div>
+          <div id="reticle-meta" class="reticle-meta"></div>
+          <div id="reticle-mega" class="reticle-mega"></div>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Aerospace Flight Telemetry Card -->
+      <section id="flight-telemetry-card" class="telemetry-card" aria-label="Flight Telemetry">
+        <div class="tele-header">
+          <span class="tele-tag">AERO TELEMETRY</span>
+          <span id="tele-biome" class="tele-biome">镜面盐湖</span>
+        </div>
+        <div class="tele-metrics">
+          <div class="tele-metric">
+            <span class="tele-label">SPEED</span>
+            <span id="tele-speed" class="tele-value">0 <small>m/s</small></span>
+          </div>
+          <div class="tele-metric">
+            <span class="tele-label">ALTITUDE</span>
+            <span id="tele-altitude" class="tele-value">6.80 <small>km</small></span>
+          </div>
+        </div>
+        <div class="tele-pills">
+          <button id="pill-pulse" type="button" class="tele-pill" title="开放太空脉冲巡航 [J]">PULSE [J]</button>
+          <button id="pill-boost" type="button" class="tele-pill" title="加力推进 / 再入突防 [Shift]">BOOST [Shift]</button>
+          <button id="pill-surf" type="button" class="tele-pill" title="御剑飞行 / 步行切换 [F]">SURF [F]</button>
+        </div>
+      </section>
+
+      <!-- Bottom Whisper Strip -->
+      <footer class="bottom-whisper">
+        <span class="key-item"><b>WASD</b> 移动/飞行</span>
+        <span class="key-sep">·</span>
+        <span class="key-item"><b>Shift</b> 推进</span>
+        <span class="key-sep">·</span>
+        <span class="key-item"><b>J</b> 脉冲跃行</span>
+        <span class="key-sep">·</span>
+        <span class="key-item"><b>F</b> 御剑</span>
+        <span class="key-sep">·</span>
+        <span class="key-item"><b>I</b> 剑匣</span>
+        <span class="key-sep">·</span>
+        <span class="key-item"><b>G</b> 光翼</span>
+        <span class="key-sep">·</span>
+        <span class="key-item"><b>E/O</b> 降落/升空</span>
+        <span class="key-sep">·</span>
+        <span class="key-item"><b>P</b> 旅拍</span>
+        <span class="key-sep">·</span>
+        <span class="key-item"><b>H</b> 隐UI</span>
+      </footer>
+    </div>
+
+    <!-- Graphics & Performance Settings Drawer [V] -->
+    <aside id="graphics-settings-drawer" class="photo-drawer settings-drawer hidden">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-title">画质与渲染设置 <span id="settings-preset-badge" class="settings-badge">高画质</span></div>
+          <div class="drawer-sub">即时切换全局光 / 阴影 / 辉光 / 性能预设</div>
+        </div>
+        <button id="btn-close-settings" class="close-btn" title="关闭画质设置 [V / Esc]">✕</button>
+      </div>
+
+      <div class="studio-scroll">
+        <section class="studio-section">
+          <div class="sec-label">一键画质预设</div>
+          <div class="preset-grid-4">
+            <button type="button" class="mini-btn" data-gfx-preset="ultra">极致拉满</button>
+            <button type="button" class="mini-btn active" data-gfx-preset="high">高画质</button>
+            <button type="button" class="mini-btn" data-gfx-preset="balanced">均衡流畅</button>
+            <button type="button" class="mini-btn" data-gfx-preset="performance">性能优先</button>
+          </div>
+        </section>
+
+        <section class="studio-section">
+          <div class="sec-label">全局间接光照（SSGI）</div>
+          <div class="segmented-3">
+            <button type="button" class="mini-btn" data-gfx-ssgi="off">关闭</button>
+            <button type="button" class="mini-btn active" data-gfx-ssgi="standard">标准</button>
+            <button type="button" class="mini-btn" data-gfx-ssgi="ultra">极致</button>
+          </div>
+          <div class="ctrl-row">
+            <label>反弹光照强度 <b id="val-ssgi-intensity">105%</b></label>
+            <input id="ctrl-ssgi-intensity" type="range" min="0" max="2.0" step="0.05" value="1.05" />
+          </div>
+        </section>
+
+        <section class="studio-section">
+          <div class="sec-label">阴影与体积云品质</div>
+          <div class="ctrl-row">
+            <label>CSM 远景级联阴影</label>
+            <div class="segmented-3">
+              <button type="button" class="mini-btn" data-gfx-csm="off">关闭</button>
+              <button type="button" class="mini-btn" data-gfx-csm="standard">1024</button>
+              <button type="button" class="mini-btn active" data-gfx-csm="high">2048</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <label>3D 体积云步进精度</label>
+            <div class="segmented-3">
+              <button type="button" class="mini-btn" data-gfx-clouds="low">性能</button>
+              <button type="button" class="mini-btn active" data-gfx-clouds="standard">标准</button>
+              <button type="button" class="mini-btn" data-gfx-clouds="ultra">极致</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="studio-section">
+          <div class="sec-label">后期特效与分辨率</div>
+          <div class="ctrl-row">
+            <label>渲染分辨率缩放 <b id="val-render-scale">100%</b></label>
+            <input id="ctrl-render-scale" type="range" min="0.5" max="1.0" step="0.05" value="1.0" />
+          </div>
+          <div class="toggle-grid">
+            <button id="btn-gfx-sssao" type="button" class="tog-pill active">屏幕阴影 / AO</button>
+            <button id="btn-gfx-bloom" type="button" class="tog-pill active">HDR 光学辉光</button>
+            <button id="btn-gfx-flare" type="button" class="tog-pill active">恒星镜头眩光</button>
+            <button id="btn-gfx-fxaa" type="button" class="tog-pill active">FXAA 抗锯齿</button>
+            <button id="btn-gfx-fps" type="button" class="tog-pill">实时 FPS 监控</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Photo Studio Drawer [P] -->
+    <aside id="photo-studio-drawer" class="photo-drawer hidden">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-title">旅拍导演台</div>
+          <div class="drawer-sub">自由机位 · 定格动作 · 调度天体光影</div>
+        </div>
+        <button id="btn-close-photo" class="close-btn" title="退出旅拍并恢复实时星钟 [P / Esc]">✕</button>
+      </div>
+
+      <div class="studio-scroll">
+        <section class="studio-section">
+          <div class="sec-label">镜头光学</div>
+          <div class="ctrl-row">
+            <label>焦距视角 FOV <b id="val-fov">42°</b></label>
+            <input id="ctrl-fov" type="range" min="10" max="100" step="1" value="42" />
+          </div>
+          <div class="ctrl-row">
+            <label>地平线滚转 Roll <b id="val-roll">0°</b></label>
+            <input id="ctrl-roll" type="range" min="-45" max="45" step="1" value="0" />
+          </div>
+          <div class="ctrl-row">
+            <label>暗角景深 Vignette <b id="val-vig">35%</b></label>
+            <input id="ctrl-vig" type="range" min="0" max="90" step="1" value="35" />
+          </div>
+          <div class="ctrl-row">
+            <label>光晕辉光 Bloom <b id="val-bloom">0.70</b></label>
+            <input id="ctrl-bloom" type="range" min="0" max="1.8" step="0.05" value="0.7" />
+          </div>
+          <div class="ctrl-grid-2">
+            <div>
+              <label class="mini-label">画幅比例</label>
+              <select id="ctrl-aspect" class="studio-select">
+                <option value="free">自由满屏</option>
+                <option value="16:9">16:9 宽屏</option>
+                <option value="21:9">21:9 超宽</option>
+                <option value="2.39:1">2.39:1 电影</option>
+                <option value="9:16">9:16 竖屏壁纸</option>
+                <option value="1:1">1:1 方画</option>
+              </select>
+            </div>
+            <div>
+              <label class="mini-label">胶片滤镜</label>
+              <select id="ctrl-grade" class="studio-select">
+                <option value="none">原生星海</option>
+                <option value="cyber">赛博霓虹青</option>
+                <option value="dune">沙丘赤金</option>
+                <option value="ink">太虚水墨青</option>
+                <option value="mono">银盐硬核黑白</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="studio-section">
+          <div class="sec-label">弈剑姿态与赛博武装</div>
+          <div class="ctrl-row">
+            <label>招式动画</label>
+            <select id="ctrl-clip" class="studio-select"></select>
+          </div>
+          <div class="ctrl-row">
+            <label>逐帧定格 <b id="val-frame">实时</b></label>
+            <input id="ctrl-frame" type="range" min="0" max="1" step="0.005" value="0" />
+            <div class="inline-actions">
+              <button id="btn-frame-play" class="mini-btn">继续播放</button>
+              <button id="btn-frame-freeze" class="mini-btn active">定格当前帧</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <label>掌门朝向 <b id="val-yaw">0°</b></label>
+            <input id="ctrl-yaw" type="range" min="-180" max="180" step="1" value="0" />
+          </div>
+          <div class="toggle-grid">
+            <button id="btn-photo-sword" class="tog-pill">收剑入匣 [I]</button>
+            <button id="btn-photo-wings" class="tog-pill">星穹光翼 [G]</button>
+            <button id="btn-photo-board" class="tog-pill">脚踏飞剑</button>
+            <button id="btn-photo-palette" class="tog-pill">光翼配色</button>
+          </div>
+        </section>
+
+        <section class="studio-section">
+          <div class="sec-label">
+            <span>天体光影（局部暂态 · 退出恢复实时星钟）</span>
+          </div>
+          <div class="ctrl-row">
+            <label>恒星方位角 <b id="val-sun-az">0°</b></label>
+            <input id="ctrl-sun-az" type="range" min="-180" max="180" step="1" value="0" />
+          </div>
+          <div class="ctrl-row">
+            <label>恒星高度角 / 日食 <b id="val-sun-el">28°</b></label>
+            <input id="ctrl-sun-el" type="range" min="-12" max="82" step="1" value="28" />
+          </div>
+          <div class="ctrl-row">
+            <label>大气透视雾感 <b id="val-haze">1.0x</b></label>
+            <input id="ctrl-haze" type="range" min="0.2" max="2.6" step="0.05" value="1.0" />
+          </div>
+          <button id="btn-reset-sun" class="mini-btn full">恢复当前星球实时天体时刻</button>
+        </section>
+
+        <section class="studio-section">
+          <label class="check-row">
+            <input id="ctrl-watermark" type="checkbox" checked />
+            <span>导出图片附带极简角落坐标签章</span>
+          </label>
+          <button id="btn-shutter" class="shutter-btn">
+            <span>按下快门并保存高清图 [Space]</span>
+          </button>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Graphical Infinite 2D Star Map Modal [M] -->
+    <div id="starmap-modal" class="cosmos-modal hidden">
+      <div class="modal-card starmap-card">
+        <div class="modal-header starmap-header">
+          <div>
+            <div class="modal-title">宇宙星图 · 无限星系跃迁</div>
+            <div class="modal-sub">拖拽漫游无限二维宇宙 · 滚轮缩放 · 点击或双击任意星系跃迁</div>
+          </div>
+          <div class="starmap-head-actions">
+            <div class="seed-input-row starmap-seed-row">
+              <input id="input-seed" type="text" placeholder="输入坐标种子跃迁（如：YG-4092）" />
+              <button id="btn-warp-seed" class="hud-chip accent">展开光翼跃迁</button>
+            </div>
+            <button id="btn-close-starmap" class="close-btn" title="关闭星图 [M / Esc]">✕</button>
+          </div>
+        </div>
+        <div id="starmap-viewport" class="starmap-viewport">
+          <canvas id="starmap-canvas" class="starmap-canvas"></canvas>
+          <div class="starmap-hud-bl">
+            <span id="starmap-coords" class="starmap-coords">坐标 (0, 0) ly · 1.00x</span>
+            <div class="starmap-ctrl-row">
+              <button id="btn-starmap-home" type="button" class="starmap-ctrl-btn">回到当前星系</button>
+              <button id="btn-starmap-random" type="button" class="starmap-ctrl-btn">定位远方星系</button>
+              <button id="btn-starmap-zoom-in" type="button" class="starmap-ctrl-btn" title="放大">＋</button>
+              <button id="btn-starmap-zoom-out" type="button" class="starmap-ctrl-btn" title="缩小">－</button>
+            </div>
+          </div>
+          <aside id="starmap-inspector" class="starmap-inspector hidden">
+            <div class="starmap-insp-head">
+              <span id="starmap-insp-badge" class="starmap-insp-badge">G型黄矮星</span>
+              <span id="starmap-insp-status" class="starmap-insp-status">未探索</span>
+            </div>
+            <div id="starmap-insp-name" class="starmap-insp-name">天枢-001</div>
+            <div id="starmap-insp-meta" class="starmap-insp-meta">坐标 (0, 0) ly · 距离 0.0 ly</div>
+            <div class="starmap-insp-note">星系详情：未测绘（跃迁抵达后，锁定行星即可探测巨构类型）</div>
+            <button id="btn-starmap-jump" type="button" class="starmap-jump-btn">展开光翼跃迁至此星系</button>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- Photo Album Modal [B] -->
+    <div id="album-modal" class="cosmos-modal hidden">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <div>
+            <div class="modal-title">星海旅拍相册</div>
+            <div class="modal-sub">本地储存每一帧宇宙奇观与对应星系种子，随时再次跃迁故地重游</div>
+          </div>
+          <button id="btn-close-album" class="close-btn">✕</button>
+        </div>
+        <div id="album-grid" class="album-grid"></div>
+      </div>
+    </div>
+
+    <div id="toast-msg" class="toast-msg"></div>
+
+  </body>
+</html>
