@@ -2,13 +2,14 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>大荒星途</title>
     <link rel="icon" href="data:," />
     <link rel="preload" href="./fonts/dahuang-xingtu-title.woff2" as="font" type="font/woff2" crossorigin />
-    <script type="module" crossorigin src="./assets/cosmos-B0G6zRVd.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/GLTFLoader-BwhFgCgO.js">
-    <link rel="stylesheet" crossorigin href="./assets/cosmos-BWuUsmRH.css">
+    <script type="module" crossorigin src="./assets/cosmos-Z66C8NxT.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-vendor-BGoFg-_n.js">
+    <link rel="stylesheet" crossorigin href="./assets/cosmos-CFKwIYsp.css">
   </head>
   <body>
     <div id="cosmos-canvas-host"></div>
@@ -50,12 +51,15 @@
       <div class="top-right-bar">
         <span id="fps-monitor-pill" class="fps-pill hidden">60 FPS · 16.7 ms</span>
         <button id="btn-open-title" class="hud-chip" title="返回初始主菜单 [Esc]">主菜单</button>
+        <button id="btn-time-stop" type="button" class="hud-chip time-stop" aria-pressed="false" aria-keyshortcuts="K" title="时停 [K] · 拖动运镜，滚轮缩放，空格拍照">时停 [K]</button>
         <button id="btn-toggle-starmap" class="hud-chip" title="打开无限宇宙星图 [M]">星图 [M]</button>
         <button id="btn-random-warp" class="hud-chip accent" title="随机光翼星际跃迁 [T]">光翼跃迁 [T]</button>
         <button id="btn-toggle-photo" class="hud-chip photo" title="进入旅拍导演台 [P]">旅拍 [P]</button>
         <button id="btn-toggle-album" class="hud-chip" title="星海相册 [B]">相册 [B]</button>
+        <button id="btn-toggle-audio" class="hud-chip" title="开关星海配乐与音效 [N]">音乐 [N]</button>
         <button id="btn-toggle-settings" class="hud-chip" title="画质与渲染设置 [V]">画质 [V]</button>
         <button id="btn-hide-ui" class="hud-chip icon" title="纯净无UI [H]">UI [H]</button>
+        <button id="btn-mobile-more" class="hud-chip mob-more-btn" type="button" title="更多功能">更多 ☰</button>
       </div>
 
       <!-- Orbit / Surface Context Action Pill -->
@@ -99,6 +103,14 @@
         </div>
       </section>
 
+      <div class="bottom-whisper stopped-help">
+        <span class="key-item"><b>左键</b> 环绕</span>
+        <span class="key-item"><b>右键</b> 平移</span>
+        <span class="key-item"><b>滚轮</b> 缩放</span>
+        <span class="key-item"><b>空格</b> 拍照</span>
+        <span class="key-item"><b>H</b> 隐藏界面</span>
+        <span class="key-item"><b>K</b> 继续</span>
+      </div>
       <!-- Bottom Whisper Strip -->
       <footer class="bottom-whisper">
         <span class="key-item"><b>WASD</b> 移动/飞行</span>
@@ -110,6 +122,8 @@
         <span class="key-item"><b>F</b> 御剑</span>
         <span class="key-sep">·</span>
         <span class="key-item"><b>I</b> 剑匣</span>
+        <span class="key-sep">·</span>
+        <span class="key-item"><b>X</b> <span id="sword-rank">剑气</span> / <b>R</b> 复原</span>
         <span class="key-sep">·</span>
         <span class="key-item"><b>G</b> 光翼</span>
         <span class="key-sep">·</span>
@@ -139,6 +153,7 @@
             <button type="button" class="mini-btn active" data-gfx-preset="high">高画质</button>
             <button type="button" class="mini-btn" data-gfx-preset="balanced">均衡流畅</button>
             <button type="button" class="mini-btn" data-gfx-preset="performance">性能优先</button>
+            <button type="button" class="mini-btn span-2" data-gfx-preset="mobile">移动流畅</button>
           </div>
         </section>
 
@@ -159,15 +174,17 @@
           <div class="sec-label">阴影与体积云品质</div>
           <div class="ctrl-row">
             <label>CSM 远景级联阴影</label>
-            <div class="segmented-3">
+            <div class="segmented-4">
               <button type="button" class="mini-btn" data-gfx-csm="off">关闭</button>
+              <button type="button" class="mini-btn" data-gfx-csm="mobile">移动</button>
               <button type="button" class="mini-btn" data-gfx-csm="standard">1024</button>
               <button type="button" class="mini-btn active" data-gfx-csm="high">2048</button>
             </div>
           </div>
           <div class="ctrl-row">
             <label>3D 体积云步进精度</label>
-            <div class="segmented-3">
+            <div class="segmented-4">
+              <button type="button" class="mini-btn" data-gfx-clouds="mobile">移动</button>
               <button type="button" class="mini-btn" data-gfx-clouds="low">性能</button>
               <button type="button" class="mini-btn active" data-gfx-clouds="standard">标准</button>
               <button type="button" class="mini-btn" data-gfx-clouds="ultra">极致</button>
@@ -186,8 +203,25 @@
             <button id="btn-gfx-bloom" type="button" class="tog-pill active">HDR 光学辉光</button>
             <button id="btn-gfx-flare" type="button" class="tog-pill active">恒星镜头眩光</button>
             <button id="btn-gfx-fxaa" type="button" class="tog-pill active">FXAA 抗锯齿</button>
+            <button id="btn-gfx-msaa" type="button" class="tog-pill" title="改善几何边缘，增加显存和渲染开销">4× MSAA 抗锯齿</button>
             <button id="btn-gfx-fps" type="button" class="tog-pill">实时 FPS 监控</button>
           </div>
+        </section>
+
+        <section class="studio-section">
+          <div class="sec-label">星海配乐与音效</div>
+          <div class="ctrl-row">
+            <label>背景配乐音量 <b id="val-bgm-vol">55%</b></label>
+            <input id="ctrl-bgm-vol" type="range" min="0" max="1" step="0.02" value="0.55" />
+          </div>
+          <div class="ctrl-row">
+            <label>空间与交互音效 <b id="val-sfx-vol">78%</b></label>
+            <input id="ctrl-sfx-vol" type="range" min="0" max="1" step="0.02" value="0.78" />
+          </div>
+          <div class="toggle-grid">
+            <button id="btn-audio-mute" type="button" class="tog-pill active">开启音频 [N]</button>
+          </div>
+          <div class="audio-credit">BGM: "Titan" by Scott Buckley (CC-BY 4.0)</div>
         </section>
       </div>
     </aside>
@@ -357,6 +391,8 @@
         <div id="album-grid" class="album-grid"></div>
       </div>
     </div>
+
+    <button id="btn-mobile-restore-ui" class="mob-restore-ui hidden" type="button">恢复界面</button>
 
     <div id="toast-msg" class="toast-msg"></div>
 
