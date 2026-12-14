@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>大荒星途</title>
     <link rel="icon" href="data:," />
-    <link rel="preload" href="./fonts/dahuang-xingtu-title.woff2" as="font" type="font/woff2" crossorigin />
-    <script type="module" crossorigin src="./assets/cosmos-Z66C8NxT.js"></script>
+    <link rel="preload" href="./fonts/dahuang-xingtu-title.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./models/heroes/hero_yijian.glb" as="fetch" crossorigin />
+    <script type="module" crossorigin src="./assets/cosmos-CIZOPuKq.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
-    <link rel="modulepreload" crossorigin href="./assets/three-vendor-BGoFg-_n.js">
-    <link rel="stylesheet" crossorigin href="./assets/cosmos-CFKwIYsp.css">
+    <link rel="modulepreload" crossorigin href="./assets/three-vendor-D15Ik6NT.js">
+    <link rel="stylesheet" crossorigin href="./assets/cosmos-B75HVp6L.css">
   </head>
   <body>
     <div id="cosmos-canvas-host"></div>
@@ -24,9 +25,18 @@
 
     <!-- Loading Overlay -->
     <div id="cosmos-loading" class="cosmos-loading">
-      <div class="loading-sigil"></div>
+      <div class="loading-sigil" aria-hidden="true"></div>
       <div class="loading-title">大荒星途</div>
-      <div id="cosmos-loading-sub" class="loading-sub">正在校准星海航道与光翼系统...</div>
+      <div class="loading-meter">
+        <div id="loading-track" role="progressbar" aria-label="进入星域" aria-valuemin="0" aria-valuemax="100">
+          <div id="loading-fill"></div>
+        </div>
+        <div class="loading-sub">
+          <span id="cosmos-loading-sub" role="status">正在载入星图与引擎</span>
+          <span id="loading-percent"></span>
+        </div>
+      </div>
+      <button id="loading-retry" type="button" class="hud-chip hidden">重新加载</button>
     </div>
 
     <!-- Minimal Zen HUD -->
@@ -51,7 +61,7 @@
       <div class="top-right-bar">
         <span id="fps-monitor-pill" class="fps-pill hidden">60 FPS · 16.7 ms</span>
         <button id="btn-open-title" class="hud-chip" title="返回初始主菜单 [Esc]">主菜单</button>
-        <button id="btn-time-stop" type="button" class="hud-chip time-stop" aria-pressed="false" aria-keyshortcuts="K" title="时停 [K] · 拖动运镜，滚轮缩放，空格拍照">时停 [K]</button>
+        <button id="btn-time-stop" type="button" class="hud-chip time-stop" aria-pressed="false" aria-keyshortcuts="K" title="时停 [K] · 小范围走位，拖动运镜，空格拍照">时停 [K]</button>
         <button id="btn-toggle-starmap" class="hud-chip" title="打开无限宇宙星图 [M]">星图 [M]</button>
         <button id="btn-random-warp" class="hud-chip accent" title="随机光翼星际跃迁 [T]">光翼跃迁 [T]</button>
         <button id="btn-toggle-photo" class="hud-chip photo" title="进入旅拍导演台 [P]">旅拍 [P]</button>
@@ -59,7 +69,7 @@
         <button id="btn-toggle-audio" class="hud-chip" title="开关星海配乐与音效 [N]">音乐 [N]</button>
         <button id="btn-toggle-settings" class="hud-chip" title="画质与渲染设置 [V]">画质 [V]</button>
         <button id="btn-hide-ui" class="hud-chip icon" title="纯净无UI [H]">UI [H]</button>
-        <button id="btn-mobile-more" class="hud-chip mob-more-btn" type="button" title="更多功能">更多 ☰</button>
+        <button id="btn-mobile-more" class="hud-chip mob-more-btn" type="button" title="更多功能" aria-label="更多功能"><svg class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="7.5" r="1.9" fill="currentColor"/><circle cx="16.5" cy="7.5" r="1.9" fill="currentColor"/><circle cx="7.5" cy="16.5" r="1.9" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.9" fill="currentColor"/></svg></button>
       </div>
 
       <!-- Orbit / Surface Context Action Pill -->
@@ -104,11 +114,14 @@
       </section>
 
       <div class="bottom-whisper stopped-help">
-        <span class="key-item"><b>左键</b> 环绕</span>
-        <span class="key-item"><b>右键</b> 平移</span>
-        <span class="key-item"><b>滚轮</b> 缩放</span>
-        <span class="key-item"><b>空格</b> 拍照</span>
+        <span class="key-item"><b>WASD</b> 走位</span>
+        <span class="key-item"><b>Q / E</b> 降 / 升</span>
+        <span class="key-item"><b>Shift</b> 微调</span>
+        <span class="key-item"><b>G</b> 光翼</span>
+        <span class="key-item"><b>鼠标</b> 运镜</span>
+        <span class="key-item"><b>P</b> 旅拍</span>
         <span class="key-item"><b>H</b> 隐藏界面</span>
+        <span class="key-item"><b>空格</b> 拍照</span>
         <span class="key-item"><b>K</b> 继续</span>
       </div>
       <!-- Bottom Whisper Strip -->
@@ -142,7 +155,7 @@
           <div class="drawer-title">画质与渲染设置 <span id="settings-preset-badge" class="settings-badge">高画质</span></div>
           <div class="drawer-sub">即时切换全局光 / 阴影 / 辉光 / 性能预设</div>
         </div>
-        <button id="btn-close-settings" class="close-btn" title="关闭画质设置 [V / Esc]">✕</button>
+        <button id="btn-close-settings" class="close-btn" title="关闭画质设置 [V / Esc]" aria-label="关闭画质设置"><svg class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 6.8 L17.2 17.2 M17.2 6.8 L6.8 17.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
 
       <div class="studio-scroll">
@@ -233,7 +246,7 @@
           <div class="drawer-title">旅拍导演台</div>
           <div class="drawer-sub">自由机位 · 定格动作 · 调度天体光影</div>
         </div>
-        <button id="btn-close-photo" class="close-btn" title="退出旅拍并恢复实时星钟 [P / Esc]">✕</button>
+        <button id="btn-close-photo" class="close-btn" title="退出旅拍 [P / Esc]" aria-label="退出旅拍"><svg class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 6.8 L17.2 17.2 M17.2 6.8 L6.8 17.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
 
       <div class="studio-scroll">
@@ -350,7 +363,7 @@
               <input id="input-seed" type="text" placeholder="输入坐标种子跃迁（如：YG-4092）" />
               <button id="btn-warp-seed" class="hud-chip accent">展开光翼跃迁</button>
             </div>
-            <button id="btn-close-starmap" class="close-btn" title="关闭星图 [M / Esc]">✕</button>
+            <button id="btn-close-starmap" class="close-btn" title="关闭星图 [M / Esc]" aria-label="关闭星图"><svg class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 6.8 L17.2 17.2 M17.2 6.8 L6.8 17.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           </div>
         </div>
         <div id="starmap-viewport" class="starmap-viewport">
@@ -360,8 +373,8 @@
             <div class="starmap-ctrl-row">
               <button id="btn-starmap-home" type="button" class="starmap-ctrl-btn">回到当前星系</button>
               <button id="btn-starmap-random" type="button" class="starmap-ctrl-btn">定位远方星系</button>
-              <button id="btn-starmap-zoom-in" type="button" class="starmap-ctrl-btn" title="放大">＋</button>
-              <button id="btn-starmap-zoom-out" type="button" class="starmap-ctrl-btn" title="缩小">－</button>
+              <button id="btn-starmap-zoom-in" type="button" class="starmap-ctrl-btn starmap-zoom-btn" title="放大" aria-label="放大"><svg class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6 V18 M6 12 H18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+              <button id="btn-starmap-zoom-out" type="button" class="starmap-ctrl-btn starmap-zoom-btn" title="缩小" aria-label="缩小"><svg class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
             </div>
           </div>
           <aside id="starmap-inspector" class="starmap-inspector hidden">
@@ -386,13 +399,13 @@
             <div class="modal-title">星海旅拍相册</div>
             <div class="modal-sub">本地储存每一帧宇宙奇观与对应星系种子，随时再次跃迁故地重游</div>
           </div>
-          <button id="btn-close-album" class="close-btn">✕</button>
+          <button id="btn-close-album" class="close-btn" aria-label="关闭相册"><svg class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 6.8 L17.2 17.2 M17.2 6.8 L6.8 17.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         </div>
         <div id="album-grid" class="album-grid"></div>
       </div>
     </div>
 
-    <button id="btn-mobile-restore-ui" class="mob-restore-ui hidden" type="button">恢复界面</button>
+    <button id="btn-mobile-restore-ui" class="mob-restore-ui hidden" type="button" aria-label="恢复界面"><svg class="mob-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12 C6.2 7.8 9 6.2 12 6.2 C15 6.2 17.8 7.8 20.5 12 C17.8 16.2 15 17.8 12 17.8 C9 17.8 6.2 16.2 3.5 12 Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></button>
 
     <div id="toast-msg" class="toast-msg"></div>
 
