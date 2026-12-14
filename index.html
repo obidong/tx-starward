@@ -7,10 +7,10 @@
     <link rel="icon" href="data:," />
     <link rel="preload" href="./fonts/dahuang-xingtu-title.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./models/heroes/hero_yijian.glb" as="fetch" crossorigin />
-    <script type="module" crossorigin src="./assets/cosmos-CIZOPuKq.js"></script>
+    <script type="module" crossorigin src="./assets/cosmos-Z3mNZ-z6.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
     <link rel="modulepreload" crossorigin href="./assets/three-vendor-D15Ik6NT.js">
-    <link rel="stylesheet" crossorigin href="./assets/cosmos-B75HVp6L.css">
+    <link rel="stylesheet" crossorigin href="./assets/cosmos-CUWDrkps.css">
   </head>
   <body>
     <div id="cosmos-canvas-host"></div>
@@ -240,7 +240,7 @@
     </aside>
 
     <!-- Photo Studio Drawer [P] -->
-    <aside id="photo-studio-drawer" class="photo-drawer hidden">
+    <aside id="photo-studio-drawer" class="photo-drawer hidden" data-active-tab="lens">
       <div class="drawer-header">
         <div>
           <div class="drawer-title">旅拍导演台</div>
@@ -249,8 +249,14 @@
         <button id="btn-close-photo" class="close-btn" title="退出旅拍 [P / Esc]" aria-label="退出旅拍"><svg class="ui-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 6.8 L17.2 17.2 M17.2 6.8 L6.8 17.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
 
+      <div class="photo-mobile-tabs" role="tablist" aria-label="旅拍分类">
+        <button type="button" class="photo-tab-btn active" data-photo-tab="lens" role="tab">镜头</button>
+        <button type="button" class="photo-tab-btn" data-photo-tab="pose" role="tab">姿态</button>
+        <button type="button" class="photo-tab-btn" data-photo-tab="sky" role="tab">天时</button>
+      </div>
+
       <div class="studio-scroll">
-        <section class="studio-section">
+        <section class="studio-section" data-photo-panel="lens">
           <div class="sec-label">镜头光学</div>
           <div class="ctrl-row">
             <label>焦距视角 FOV <b id="val-fov">42°</b></label>
@@ -293,7 +299,7 @@
           </div>
         </section>
 
-        <section class="studio-section">
+        <section class="studio-section" data-photo-panel="pose">
           <div class="sec-label">弈剑姿态与赛博武装</div>
           <div class="ctrl-row">
             <label>招式动画</label>
@@ -319,7 +325,7 @@
           </div>
         </section>
 
-        <section class="studio-section">
+        <section class="studio-section" data-photo-panel="sky">
           <div class="sec-label">
             <span>天体光影（局部暂态 · 退出恢复实时星钟）</span>
           </div>
@@ -338,7 +344,7 @@
           <button id="btn-reset-sun" class="mini-btn full">恢复当前星球实时天体时刻</button>
         </section>
 
-        <section class="studio-section">
+        <section class="studio-section photo-shutter-section">
           <label class="check-row">
             <input id="ctrl-watermark" type="checkbox" checked />
             <span>导出图片附带极简角落坐标签章</span>
@@ -347,6 +353,11 @@
             <span>按下快门并保存高清图 [Space]</span>
           </button>
         </section>
+      </div>
+
+      <div class="photo-mobile-bar">
+        <button id="btn-photo-collapse" type="button" class="mini-btn photo-collapse-btn">收起调参</button>
+        <button id="btn-shutter-mobile" type="button" class="shutter-btn photo-mobile-shutter">拍摄留影</button>
       </div>
     </aside>
 
